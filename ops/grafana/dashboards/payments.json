@@ -1,0 +1,20 @@
+{
+  "title": "Payments orchestrator",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Transitions per second by status",
+     "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+     "targets": [{"expr": "sum by (to) (rate(payments_transitions_total[1m]))", "legendFormat": "{{to}}"}]},
+    {"id": 2, "type": "timeseries", "title": "Outbox backlog (unpublished events)",
+     "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+     "targets": [{"expr": "outbox_pending", "legendFormat": "pending"}]},
+    {"id": 3, "type": "timeseries", "title": "Circuit breaker state (1 = active)",
+     "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+     "targets": [{"expr": "resilience4j_circuitbreaker_state{name=\"processor\"}", "legendFormat": "{{state}}"}]},
+    {"id": 4, "type": "stat", "title": "Reconciliation discrepancies (total)",
+     "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+     "targets": [{"expr": "reconciliation_discrepancies_total"}]}
+  ]
+}
