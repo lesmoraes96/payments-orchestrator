@@ -45,6 +45,10 @@ flowchart LR
 
 Each row in the first half of this table is covered by an integration test against real PostgreSQL and Kafka containers.
 
+## Try it
+
+**[Live demo](https://payments-resilience-demo.streamlit.app/)**: an interactive model (`demo/`) where you break the processor and watch idempotency, the circuit breaker and reconciliation react. It is a simplified Python model of this service, not the service itself. The free app sleeps after a few days idle and takes about 30 seconds to wake.
+
 ## Run it
 
 ```bash
