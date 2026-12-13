@@ -16,6 +16,8 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Unit and integration tests (Testcontainers)
+        env:
+          DOCKER_API_VERSION: "1.44"
         run: mvn -B verify
       - name: Upload test reports
         if: failure()
