@@ -1,0 +1,41 @@
+name: Demo
+
+on:
+  push:
+    branches: [main]
+    paths: ["demo/**", ".github/workflows/demo.yml"]
+  pull_request:
+    paths: ["demo/**"]
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: demo/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Simulator unit tests
+        run: python -m unittest -q
+      - name: Run the Streamlit app headlessly
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("app.py", default_timeout=30).run()
+          assert not at.exception, at.exception
+          # click "Send a payment" and check a payment appears
+          next(b for b in at.button if b.label == "Send a payment").click()
+          at.run()
+          assert not at.exception, at.exception
+          assert len(at.session_state.sim.payments) == 1
+          next(b for b in at.button if b.label == "Run reconciliation").click()
+          at.run()
+          assert not at.exception, at.exception
+          print("app ok")
+          PY
