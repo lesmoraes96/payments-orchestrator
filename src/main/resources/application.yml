@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: payments-orchestrator
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payments}
+    username: ${DB_USER:payments}
+    password: ${DB_PASSWORD:payments}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+
+payments:
+  events:
+    topic: payments.events
+  outbox:
+    poll-interval-ms: 500
+    batch-size: 50
+  reconciliation:
+    interval-ms: 300000
+    grace-seconds: 60
+  simulator:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  retry:
+    instances:
+      processor:
+        max-attempts: 3
+        wait-duration: 100ms
+        retry-exceptions:
+          - com.lesmoraes.payments.processor.ProcessorUnavailableException
+  circuitbreaker:
+    instances:
+      processor:
+        register-health-indicator: true
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        record-exceptions:
+          - com.lesmoraes.payments.processor.ProcessorUnavailableException
